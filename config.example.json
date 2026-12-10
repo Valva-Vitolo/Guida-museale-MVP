@@ -1,0 +1,5 @@
+{
+  "SUPABASE_URL": "https://<id-progetto>.supabase.co",
+  "SUPABASE_ANON_KEY": "<chiave pubblica anon/publishable di Supabase>",
+  "GROQ_API_KEY": "<chiave API di Groq>"
+}
