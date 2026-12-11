@@ -6,8 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'config.dart';
+import 'data/accesso_curatore.dart';
+import 'data/supabase_curatore_repository.dart';
 import 'data/supabase_opere_repository.dart';
 import 'llm/groq_client.dart';
+import 'servizi/generatore_schede.dart';
 import 'servizi/scheda_service.dart';
 import 'stato/lingua_controller.dart';
 import 'ui/lettore.dart';
@@ -26,7 +29,8 @@ Future<void> main() async {
     publishableKey: config.supabaseAnonKey,
   );
 
-  final repo = SupabaseOpereRepository(Supabase.instance.client);
+  final supabase = Supabase.instance.client;
+  final repo = SupabaseOpereRepository(supabase);
   final llm = GroqClient(apiKey: config.groqApiKey);
   final servizi = Servizi(
     lingua: await LinguaController.carica(
@@ -37,6 +41,13 @@ Future<void> main() async {
     llm: llm,
     repo: repo,
     lettore: FlutterTtsLettore(),
+    accesso: SupabaseAccessoCuratore(supabase.auth),
+    curatore: SupabaseCuratoreRepository(supabase),
+    // Con le impostazioni della chat, quando gli appunti sono pochi il modello inventava
+    // dettagli (colori, secolo): più ragionamento e temperatura bassa lo evitano.
+    generatore: GeneratoreSchede(
+      GroqClient(apiKey: config.groqApiKey, ragionamento: 'medium', temperatura: 0.2),
+    ),
   );
 
   runApp(GuidaMusealeApp(servizi: servizi));

@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:guida_museale/app.dart';
+import 'package:guida_museale/data/accesso_curatore.dart';
+import 'package:guida_museale/data/curatore_repository.dart';
 import 'package:guida_museale/data/opere_repository.dart';
 import 'package:guida_museale/llm/llm_client.dart';
+import 'package:guida_museale/models/curatore.dart';
 import 'package:guida_museale/models/opera.dart';
+import 'package:guida_museale/servizi/generatore_schede.dart';
 import 'package:guida_museale/servizi/scheda_service.dart';
 import 'package:guida_museale/stato/lingua_controller.dart';
 import 'package:guida_museale/ui/lettore.dart';
@@ -39,6 +44,8 @@ Future<Servizi> serviziDiProva({
   FakeOpereRepository? repo,
   FakeLlmClient? llm,
   FakeLettore? lettore,
+  FakeAccessoCuratore? accesso,
+  FakeCuratoreRepository? curatore,
   String lingua = 'it',
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -51,6 +58,9 @@ Future<Servizi> serviziDiProva({
     llm: l,
     repo: r,
     lettore: lettore ?? FakeLettore(),
+    accesso: accesso ?? FakeAccessoCuratore(),
+    curatore: curatore ?? FakeCuratoreRepository(),
+    generatore: GeneratoreSchede(l),
   );
 }
 
@@ -122,5 +132,85 @@ class FakeLlmClient implements LlmClient {
     if (errore != null) throw errore!;
     if (_risposte.isEmpty) throw StateError('FakeLlmClient: nessuna risposta in coda');
     return _risposte.removeAt(0);
+  }
+}
+
+/// Accesso finto: entra solo con [email] e [password].
+class FakeAccessoCuratore implements AccessoCuratore {
+  FakeAccessoCuratore({bool collegato = false}) : _collegato = ValueNotifier(collegato);
+
+  static const email = 'curatore@example.org';
+  static const password = 'password-di-prova';
+
+  final ValueNotifier<bool> _collegato;
+
+  /// Se impostata, entra lancia questa eccezione (es. rete assente).
+  Exception? errore;
+
+  @override
+  ValueListenable<bool> get collegato => _collegato;
+
+  @override
+  Future<void> entra(String email, String password) async {
+    if (errore != null) throw errore!;
+    if (email != FakeAccessoCuratore.email || password != FakeAccessoCuratore.password) {
+      throw const CredenzialiErrateException();
+    }
+    _collegato.value = true;
+  }
+
+  @override
+  Future<void> esci() async => _collegato.value = false;
+}
+
+/// Opere e domande in memoria per l'area curatore.
+class FakeCuratoreRepository implements CuratoreRepository {
+  FakeCuratoreRepository({List<Opera> opere = const [operaDemo], this.domandeSalvate = const []})
+      : opere = [...opere];
+
+  final List<Opera> opere;
+  final List<DomandaVisitatore> domandeSalvate;
+
+  /// Se impostata, tutte le operazioni lanciano questa eccezione.
+  Exception? errore;
+
+  Opera _opera(int id, DatiOpera d) => Opera(
+        id: id,
+        codice: d.codice,
+        titolo: d.titolo,
+        autore: d.autore,
+        anno: d.anno,
+        immagineUrl: d.immagineUrl,
+        testo: d.testo,
+        pubblicata: d.pubblicata,
+      );
+
+  @override
+  Future<List<Opera>> elenco() async {
+    if (errore != null) throw errore!;
+    return [...opere]..sort((a, b) => a.codice.compareTo(b.codice));
+  }
+
+  @override
+  Future<Opera> crea(DatiOpera dati) async {
+    if (errore != null) throw errore!;
+    if (opere.any((o) => o.codice == dati.codice)) throw const CodiceEsistenteException();
+    final opera = _opera(opere.length + 1, dati);
+    opere.add(opera);
+    return opera;
+  }
+
+  @override
+  Future<Opera> aggiorna(int operaId, DatiOpera dati) async {
+    if (errore != null) throw errore!;
+    final opera = _opera(operaId, dati);
+    opere[opere.indexWhere((o) => o.id == operaId)] = opera;
+    return opera;
+  }
+
+  @override
+  Future<List<DomandaVisitatore>> domande(int operaId) async {
+    if (errore != null) throw errore!;
+    return domandeSalvate;
   }
 }

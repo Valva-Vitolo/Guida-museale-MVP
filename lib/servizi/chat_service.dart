@@ -3,6 +3,7 @@ import 'dart:async';
 import '../data/opere_repository.dart';
 import '../llm/llm_client.dart';
 import '../llm/prompt.dart';
+import '../llm/testo_semplice.dart';
 import '../models/opera.dart';
 
 class LimiteRaggiuntoException implements Exception {
@@ -43,7 +44,7 @@ class ChatService {
     if (testo.isEmpty) throw ArgumentError.value(domanda, 'domanda', 'vuota');
     if (domandeRimaste <= 0) throw const LimiteRaggiuntoException();
 
-    final risposta = _senzaMarkdown(await _llm.completa([
+    final risposta = senzaMarkdown(await _llm.completa([
       MessaggioLlm('system', promptSistemaChat(_opera)),
       ..._cronologia,
       MessaggioLlm('user', '$testo\n\n$promemoriaLingua'),
@@ -62,14 +63,3 @@ class ChatService {
     return risposta;
   }
 }
-
-// Il prompt chiede testo semplice, ma l'LLM a volte usa lo stesso grassetto e corsivo
-// Markdown, che nella chat comparirebbe come asterischi.
-final _grassetto = RegExp(r'(\*\*|__)(.+?)\1');
-final _corsivo = RegExp(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])');
-final _codice = RegExp(r'`([^`]+)`');
-
-String _senzaMarkdown(String testo) => testo
-    .replaceAllMapped(_grassetto, (m) => m[2]!)
-    .replaceAllMapped(_corsivo, (m) => m[1]!)
-    .replaceAllMapped(_codice, (m) => m[1]!);

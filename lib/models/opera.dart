@@ -8,6 +8,9 @@ class Opera {
   final String? immagineUrl;
   final String testo;
 
+  /// Falso se la scheda è in bozza: la vede solo il curatore.
+  final bool pubblicata;
+
   const Opera({
     required this.id,
     required this.codice,
@@ -16,6 +19,7 @@ class Opera {
     this.anno,
     this.immagineUrl,
     required this.testo,
+    this.pubblicata = true,
   });
 
   factory Opera.fromMap(Map<String, dynamic> m) => Opera(
@@ -26,6 +30,8 @@ class Opera {
         anno: m['anno'] as String?,
         immagineUrl: m['immagine_url'] as String?,
         testo: m['testo'] as String,
+        // Senza `curatore.sql` la colonna non c'è: le opere sono tutte pubblicate.
+        pubblicata: m['stato'] != 'bozza',
       );
 }
 

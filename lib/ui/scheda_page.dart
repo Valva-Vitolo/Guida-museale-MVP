@@ -118,7 +118,7 @@ class _SchedaPageState extends State<SchedaPage> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        _Immagine(url: opera.immagineUrl),
+        ImmagineOpera(url: opera.immagineUrl),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
           child: Column(
@@ -165,8 +165,9 @@ class _SchedaPageState extends State<SchedaPage> {
   }
 }
 
-class _Immagine extends StatelessWidget {
-  const _Immagine({required this.url});
+/// Immagine dell'opera, o un segnaposto se manca o non si carica.
+class ImmagineOpera extends StatelessWidget {
+  const ImmagineOpera({super.key, required this.url});
 
   final String? url;
 

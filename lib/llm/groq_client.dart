@@ -10,6 +10,8 @@ class GroqClient implements LlmClient {
     required this._apiKey,
     http.Client? httpClient,
     this.modello = 'openai/gpt-oss-120b',
+    this.ragionamento = 'low',
+    this.temperatura,
   }) : _http = httpClient ?? http.Client();
 
   static final _endpoint = Uri.parse('https://api.groq.com/openai/v1/chat/completions');
@@ -18,6 +20,12 @@ class GroqClient implements LlmClient {
   final String _apiKey;
   final http.Client _http;
   final String modello;
+
+  /// Quanto ragiona il modello prima di rispondere: 'low', 'medium' o 'high'.
+  final String ragionamento;
+
+  /// Più è bassa, più il modello resta aderente alle istruzioni. Null: quella predefinita.
+  final double? temperatura;
 
   @override
   Future<String> completa(List<MessaggioLlm> messaggi, {bool json = false}) async {
@@ -32,7 +40,8 @@ class GroqClient implements LlmClient {
             },
             body: jsonEncode({
               'model': modello,
-              'reasoning_effort': 'low',
+              'reasoning_effort': ragionamento,
+              'temperature': ?temperatura,
               'messages': [for (final m in messaggi) m.toJson()],
               if (json) 'response_format': {'type': 'json_object'},
             }),

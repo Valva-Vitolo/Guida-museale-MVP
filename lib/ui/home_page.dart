@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app.dart';
 import '../l10n/testi.dart';
 import '../models/opera.dart';
+import 'curatore/area_curatore.dart';
 import 'scanner_page.dart';
 import 'scheda_page.dart';
 import 'selettore_lingua.dart';
@@ -56,6 +57,15 @@ class _HomePageState extends State<HomePage> {
     final tema = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          key: const Key('area-curatore'),
+          tooltip: 'Area curatore',
+          icon: const Icon(Icons.manage_accounts_outlined),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => AreaCuratore(servizi: widget.servizi)),
+          ),
+        ),
         actions: [PulsanteLingua(lingua: widget.servizi.lingua)],
       ),
       body: SafeArea(

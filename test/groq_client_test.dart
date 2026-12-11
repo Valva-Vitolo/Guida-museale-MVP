@@ -22,6 +22,22 @@ http.Response _risposta(String contenuto, {int stato = 200}) => http.Response.by
 const _messaggi = [MessaggioLlm('user', 'Ciao')];
 
 void main() {
+  test('la temperatura si manda solo se indicata, il ragionamento si può alzare', () async {
+    final corpi = <Map<String, dynamic>>[];
+    final http = MockClient((req) async {
+      corpi.add(jsonDecode(req.body) as Map<String, dynamic>);
+      return _risposta('ok');
+    });
+
+    await GroqClient(apiKey: 'k', httpClient: http).completa(_messaggi);
+    await GroqClient(apiKey: 'k', httpClient: http, ragionamento: 'medium', temperatura: 0.2)
+        .completa(_messaggi);
+
+    expect(corpi.first, isNot(contains('temperature')));
+    expect(corpi.last['temperature'], 0.2);
+    expect(corpi.last['reasoning_effort'], 'medium');
+  });
+
   test('manda modello, reasoning_effort, messaggi e chiave', () async {
     late http.Request inviata;
     final client = GroqClient(

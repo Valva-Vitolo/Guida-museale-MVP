@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/accesso_curatore.dart';
+import 'data/curatore_repository.dart';
 import 'data/opere_repository.dart';
 import 'l10n/testi.dart';
 import 'llm/llm_client.dart';
+import 'servizi/generatore_schede.dart';
 import 'servizi/scheda_service.dart';
 import 'stato/lingua_controller.dart';
 import 'ui/home_page.dart';
@@ -16,12 +19,20 @@ class Servizi {
   final OpereRepository repo;
   final Lettore lettore;
 
+  // Area curatore.
+  final AccessoCuratore accesso;
+  final CuratoreRepository curatore;
+  final GeneratoreSchede generatore;
+
   const Servizi({
     required this.lingua,
     required this.schede,
     required this.llm,
     required this.repo,
     required this.lettore,
+    required this.accesso,
+    required this.curatore,
+    required this.generatore,
   });
 }
 
