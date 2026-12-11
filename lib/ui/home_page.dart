@@ -60,7 +60,7 @@ class _HomePageState extends State<HomePage> {
         leading: IconButton(
           key: const Key('area-curatore'),
           tooltip: 'Area curatore',
-          icon: const Icon(Icons.manage_accounts_outlined),
+          icon: const Icon(Icons.admin_panel_settings_outlined),
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute<void>(builder: (_) => AreaCuratore(servizi: widget.servizi)),
