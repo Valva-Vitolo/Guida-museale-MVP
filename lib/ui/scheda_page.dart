@@ -142,7 +142,7 @@ class _SchedaPageState extends State<SchedaPage> {
                     child: OutlinedButton.icon(
                       onPressed: () => _ascoltaOFerma(scheda),
                       icon: Icon(_inLettura ? Icons.stop : Icons.play_arrow),
-                      label: Text(t(_lingua, _inLettura ? Testo.ferma : Testo.ascolta)),
+                      label: _EtichettaSuUnaRiga(t(_lingua, _inLettura ? Testo.ferma : Testo.ascolta)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -150,7 +150,7 @@ class _SchedaPageState extends State<SchedaPage> {
                     child: FilledButton.icon(
                       onPressed: () => _apriChat(scheda),
                       icon: const Icon(Icons.chat_bubble_outline),
-                      label: Text(t(_lingua, Testo.faiUnaDomanda)),
+                      label: _EtichettaSuUnaRiga(t(_lingua, Testo.faiUnaDomanda)),
                     ),
                   ),
                 ],
@@ -195,4 +195,16 @@ class _Immagine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Etichetta di pulsante che, se non ci sta, si rimpicciolisce invece di andare a capo
+/// (in italiano, francese e spagnolo "Fai una domanda" e simili sono lunghi).
+class _EtichettaSuUnaRiga extends StatelessWidget {
+  const _EtichettaSuUnaRiga(this.testo);
+
+  final String testo;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(testo, maxLines: 1));
 }

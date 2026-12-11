@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:guida_museale/app.dart';
 import 'package:guida_museale/l10n/testi.dart';
 import 'package:guida_museale/llm/llm_client.dart';
@@ -91,6 +92,25 @@ void main() {
 
     expect(lettore.fermate, 1);
     expect(find.text(t('it', Testo.ascolta)), findsOneWidget);
+  });
+
+  testWidgets('su un telefono stretto le etichette dei pulsanti stanno su una riga', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    for (final lingua in ['it', 'en', 'fr', 'de', 'es']) {
+      final repo = FakeOpereRepository();
+      repo.traduzioni['1/$lingua'] = (titolo: 'Titolo', testo: 'Testo');
+      await apriScheda(tester, await serviziDiProva(repo: repo, lingua: lingua), '001');
+
+      for (final testo in [Testo.ascolta, Testo.faiUnaDomanda]) {
+        final p = tester.renderObject<RenderParagraph>(find.text(t(lingua, testo)));
+        expect(p.size.height, lessThan(p.text.style!.fontSize! * 1.9),
+            reason: '"${t(lingua, testo)}" ($lingua) va a capo');
+      }
+    }
   });
 
   testWidgets('la chat mostra il titolo tradotto dell\'opera', (tester) async {
