@@ -113,6 +113,23 @@ void main() {
     }
   });
 
+  testWidgets('un titolo lungo si legge per intero, senza essere tagliato', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const titolo = 'Ragazza con l\'orecchino di perla';
+    final repo = FakeOpereRepository(opere: const [
+      Opera(id: 4, codice: '004', titolo: titolo, autore: 'Johannes Vermeer', testo: 'Testo.'),
+    ]);
+    await apriScheda(tester, await serviziDiProva(repo: repo), '004');
+
+    final p = tester.renderObject<RenderParagraph>(find.text(titolo));
+    final suUnaRiga = p.size.height < p.text.style!.fontSize! * 1.9;
+    final tagliato = suUnaRiga && p.size.width < p.getMaxIntrinsicWidth(double.infinity);
+    expect(tagliato, isFalse);
+  });
+
   testWidgets('la chat mostra il titolo tradotto dell\'opera', (tester) async {
     final repo = FakeOpereRepository();
     repo.traduzioni['1/en'] = (titolo: 'The Starry Night', testo: 'Saved text');

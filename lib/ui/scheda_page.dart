@@ -70,11 +70,11 @@ class _SchedaPageState extends State<SchedaPage> {
     return FutureBuilder<Scheda>(
       future: _scheda,
       builder: (context, stato) {
-        final scheda = stato.data;
         return Scaffold(
-          appBar: AppBar(title: Text(scheda?.titolo ?? '')),
+          // Il titolo sta nel corpo: nella barra i titoli lunghi verrebbero tagliati.
+          appBar: AppBar(),
           body: switch (stato) {
-            AsyncSnapshot(hasData: true) => _contenuto(context, scheda!),
+            AsyncSnapshot(hasData: true) => _contenuto(context, stato.data!),
             AsyncSnapshot(hasError: true) => _errore(context, stato.error!),
             _ => const Center(child: CircularProgressIndicator()),
           },
@@ -124,7 +124,14 @@ class _SchedaPageState extends State<SchedaPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(sottotitolo, style: tema.textTheme.titleLarge),
+              Text(scheda.titolo, style: tema.textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(
+                sottotitolo,
+                style: tema.textTheme.titleMedium?.copyWith(
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+              ),
               if (scheda.traduzioneFallita) ...[
                 const SizedBox(height: 12),
                 Card(
